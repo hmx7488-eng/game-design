@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# IDE
+.vscode/
+
+# Output / generated media
+ad_output*/
+materials_output*/
+borders/
+debug_frames*/
+_analysis_frames/
+_compare/
+_v7_frames/
+
+# Raw media and output
+*.mp4
+raw/
+img/
+0/
+
+# Cache
+.pytest_cache/
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp / backup
+.claude/
+libtv-cli/
+libtv-skill-backup/
+libtv_cli/
+libtv_cli.egg-info/
+original-skill/
+reversed-project/
+.agents/
+
+# Lock files
+scheduled_tasks.lock
+skills-lock.json

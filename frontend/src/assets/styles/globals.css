@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* ── Taste-Skill Dark-First Design Tokens ── */
+:root {
+  --bg-root: #09090b;        /* zinc-950 */
+  --bg-surface: #18181b;     /* zinc-900 */
+  --bg-elevated: #27272a;    /* zinc-800 */
+  --bg-overlay: rgb(39 39 42 / 0.8);
+
+  --text-primary: #f4f4f5;   /* zinc-100 */
+  --text-secondary: #a1a1aa; /* zinc-400 */
+  --text-muted: #71717a;     /* zinc-500 */
+
+  --accent: #10b981;         /* emerald-500 */
+  --accent-hover: #34d399;   /* emerald-400 */
+  --accent-muted: rgb(16 185 129 / 0.15);
+
+  --border: #3f3f46;         /* zinc-700 */
+  --border-subtle: #27272a;  /* zinc-800 */
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #f43f5e;
+  --info: #38bdf8;
+
+  --radius: 0.5rem;          /* 8px — locked */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-root);
+  color: var(--text-primary);
+  font-family: 'Satoshi', 'Geist Sans', system-ui, -apple-system, sans-serif;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+/* ── Animation ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Focus ring ── */
+:focus-visible {
+  outline: 2px solid #a1a1aa;
+  outline-offset: 2px;
+}
+
+/* ── Global rounded-lg lock ── */
+.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl {
+  border-radius: var(--radius) !important;
+}
