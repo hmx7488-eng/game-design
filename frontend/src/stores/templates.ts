@@ -1,7 +1,8 @@
+import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { TemplateData } from '@/types'
 
-export const useTemplateStore = () => {
+export const useTemplateStore = defineStore('templates', () => {
   const templates = ref<TemplateData[]>([])
   const currentTemplate = ref<TemplateData | null>(null)
   const loading = ref(false)
@@ -54,4 +55,4 @@ export const useTemplateStore = () => {
   }
 
   return { templates, currentTemplate, loading, fetchTemplates, loadTemplate, saveTemplate }
-}
+})

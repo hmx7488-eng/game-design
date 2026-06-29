@@ -1,7 +1,8 @@
+import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { MaterialItem } from '@/types'
 
-export const useMaterialsStore = () => {
+export const useMaterialsStore = defineStore('materials', () => {
   const items = ref<MaterialItem[]>([])
   const loading = ref(false)
   const error = ref('')
@@ -31,4 +32,4 @@ export const useMaterialsStore = () => {
   }
 
   return { items, loading, error, typeFilter, categoryFilter, fetchMaterials, deleteMaterial }
-}
+})

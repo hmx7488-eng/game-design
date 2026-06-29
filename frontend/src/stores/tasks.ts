@@ -1,7 +1,8 @@
+import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { TaskItem } from '@/types'
 
-export const useTaskStore = () => {
+export const useTaskStore = defineStore('tasks', () => {
   const tasks = ref<TaskItem[]>([])
   const loading = ref(false)
 
@@ -17,4 +18,4 @@ export const useTaskStore = () => {
   }
 
   return { tasks, loading, fetchTasks }
-}
+})

@@ -32,15 +32,19 @@ app.add_middleware(
 
 
 # ── 注册路由 ──
-from .routers import materials, templates, borders, pipeline, compose, tasks, ws
+import traceback
+try:
+    from .routers import materials, templates, borders, pipeline, compose, tasks, ws
 
-app.include_router(materials.router)
-app.include_router(templates.router)
-app.include_router(borders.router)
-app.include_router(pipeline.router)
-app.include_router(compose.router)
-app.include_router(tasks.router)
-app.include_router(ws.router)
+    app.include_router(materials.router)
+    app.include_router(templates.router)
+    app.include_router(borders.router)
+    app.include_router(pipeline.router)
+    app.include_router(compose.router)
+    app.include_router(tasks.router)
+    app.include_router(ws.router)
+except Exception:
+    print("Router registration failed:", traceback.format_exc())
 
 
 @app.get("/api/health")

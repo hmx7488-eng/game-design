@@ -1,7 +1,8 @@
+import { defineStore } from 'pinia'
 import { ref, reactive } from 'vue'
 import type { TaskItem, WsEvent } from '@/types'
 
-export const usePipelineStore = () => {
+export const usePipelineStore = defineStore('pipeline', () => {
   const currentTask = reactive<TaskItem>({
     task_id: '',
     status: 'pending',
@@ -43,7 +44,6 @@ export const usePipelineStore = () => {
     }
     ws.onclose = () => {
       wsConnected.value = false
-      // 回退到轮询
       pollTimer = setInterval(async () => {
         try {
           const res = await fetch(`/api/tasks/${taskId}`)
@@ -69,4 +69,4 @@ export const usePipelineStore = () => {
   }
 
   return { currentTask, wsConnected, connectWebSocket, disconnect }
-}
+})

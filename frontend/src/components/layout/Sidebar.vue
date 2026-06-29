@@ -47,7 +47,7 @@ const isActive = (path: string) => route.path.startsWith(path)
       </router-link>
     </nav>
     <div class="px-4 py-3 border-t border-zinc-800 text-xs text-zinc-500">
-      libtv-cli v1.0
+      libtv-cli
     </div>
   </aside>
 </template>
