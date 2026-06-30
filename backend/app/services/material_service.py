@@ -1,8 +1,9 @@
 """
-素材库管理服务 — 扫描 materials_output_v3 目录
+素材库管理服务 — 扫描所有 materials_output 目录（v1/v2/v3），每个变体独立展示
 """
 import os
-from dataclasses import dataclass, field
+import re
+from dataclasses import dataclass
 
 from ..config import settings
 
@@ -17,23 +18,24 @@ class MaterialItem:
     mp4_path: str = ""
 
 
-def scan_materials(type_filter: str = "", category_filter: str = "") -> list[MaterialItem]:
-    """
-    扫描 D:/project/demo/img/materials_output_v3/ 目录结构，
-    返回素材列表。
+def _find_mp4_for_png(png_path: str, cat_dir: str) -> str:
+    """给定 PNG 文件，在 animated/ 子目录下查找匹配的 MP4"""
+    png_name = os.path.splitext(os.path.basename(png_path))[0]
+    animated_dir = os.path.join(cat_dir, "animated")
+    if not os.path.isdir(animated_dir):
+        return ""
 
-    目录结构: materials_output_v3/
-      effects/
-        龙形倍数特效/
-          0001.png
-          0001.mp4 (如果是 animated/)
-      stickers/
-        wild金元宝贴纸/
-          ...
-    """
+    # 匹配模式: png_name + _XX.mp4 (如 龙形倍数特效_01 → 龙形倍数特效_01_01.mp4)
+    for f in sorted(os.listdir(animated_dir)):
+        if f.startswith(png_name) and f.endswith(".mp4"):
+            return os.path.join(animated_dir, f)
+    return ""
+
+
+def _scan_single_dir(materials_dir: str, type_filter: str, category_filter: str,
+                      seen: set) -> list[MaterialItem]:
+    """扫描单个素材目录, 每个 PNG 变体为一个独立项。跳过已见过的 png 文件名。"""
     items = []
-    materials_dir = settings.materials_dir
-
     if not os.path.isdir(materials_dir):
         return items
 
@@ -41,7 +43,6 @@ def scan_materials(type_filter: str = "", category_filter: str = "") -> list[Mat
     if type_filter:
         material_types = [t for t in material_types if t == type_filter]
 
-    item_id = 0
     for mtype in material_types:
         type_dir = os.path.join(materials_dir, mtype)
         if not os.path.isdir(type_dir):
@@ -55,29 +56,56 @@ def scan_materials(type_filter: str = "", category_filter: str = "") -> list[Mat
             if not os.path.isdir(cat_dir):
                 continue
 
-            png_path = ""
-            mp4_path = ""
+            # 收集该分类下的所有 PNG（根目录，不深入 animated 子目录）
+            png_files = []
+            for f in sorted(os.listdir(cat_dir)):
+                fp = os.path.join(cat_dir, f)
+                if os.path.isfile(fp) and f.endswith(".png"):
+                    png_files.append(fp)
 
-            # 扫描 PNG（直接在该目录下 or animated/ 子目录下）
-            for root, dirs, files in os.walk(cat_dir):
-                for f in files:
-                    fp = os.path.join(root, f)
-                    if f.endswith(".png") and not png_path:
-                        png_path = fp
-                    if f.endswith(".mp4") and not mp4_path:
-                        mp4_path = fp
+            for png_path in png_files:
+                png_name = os.path.splitext(os.path.basename(png_path))[0]
 
-            item_id += 1
-            items.append(MaterialItem(
-                id=item_id,
-                type=mtype[:-1] if mtype.endswith("s") else mtype,
-                category=cat_name,
-                name=cat_name,
-                png_path=png_path,
-                mp4_path=mp4_path,
-            ))
+                # 去重：同一个 png 文件名只取第一次出现的（优先 v1 > v2 > v3）
+                key = f"{mtype}:{cat_name}:{png_name}"
+                if key in seen:
+                    continue
+                seen.add(key)
+
+                # 查找匹配的动画 MP4
+                mp4_path = _find_mp4_for_png(png_path, cat_dir)
+
+                # 快捷名称：分类名 + 变体编号
+                name = cat_name
+                match = re.search(r'_(\d+)$', png_name)
+                if match:
+                    name = f"{cat_name} #{match.group(1)}"
+
+                items.append(MaterialItem(
+                    id=0,
+                    type=mtype[:-1] if mtype.endswith("s") else mtype,
+                    category=cat_name,
+                    name=name,
+                    png_path=png_path,
+                    mp4_path=mp4_path,
+                ))
 
     return items
+
+
+def scan_materials(type_filter: str = "", category_filter: str = "") -> list[MaterialItem]:
+    """扫描所有素材目录，去重后返回统一列表"""
+    all_items = []
+    seen: set[str] = set()
+
+    for md in settings.materials_dirs:
+        items = _scan_single_dir(md, type_filter, category_filter, seen)
+        all_items.extend(items)
+
+    for i, item in enumerate(all_items):
+        item.id = i + 1
+
+    return all_items
 
 
 def get_material_by_id(material_id: int) -> MaterialItem | None:

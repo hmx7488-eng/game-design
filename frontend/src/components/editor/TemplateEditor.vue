@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { SlotConfig, TemplateData } from '@/types'
+import type { TemplateData } from '@/types'
 import CanvasPreview from './CanvasPreview.vue'
 import Timeline from './Timeline.vue'
 import SlotEditor from './SlotEditor.vue'

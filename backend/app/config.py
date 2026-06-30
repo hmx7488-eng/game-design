@@ -8,7 +8,11 @@ from dataclasses import dataclass, field
 @dataclass
 class Settings:
     img_dir: str = "D:/project/demo/img"
-    materials_dir: str = "D:/project/demo/img/materials_output_v3"
+    materials_dirs: list = field(default_factory=lambda: [
+        "D:/project/demo/img/materials_output",
+        "D:/project/demo/img/materials_output_v2",
+        "D:/project/demo/img/materials_output_v3",
+    ])
     borders_dir: str = "D:/project/demo/img/borders"
     database_url: str = "sqlite:///./data.db"
     cors_origins: list = field(default_factory=lambda: [

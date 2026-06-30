@@ -1,5 +1,5 @@
 """
-异步任务管理器 + WebSocket 广播
+异步任务管理器 + WebSocket 广播 + 任务取消
 """
 import asyncio
 import json
@@ -13,10 +13,10 @@ from sqlmodel import Session
 
 
 class TaskManager:
-    """管理正在运行的异步任务"""
+    """管理正在运行的异步任务，支持取消"""
 
     def __init__(self):
-        self._running: dict[str, dict] = {}
+        self._running: dict[str, asyncio.Task] = {}
         self._ws_clients: dict[str, list] = {}
 
     def create_task(self, config: dict) -> str:
@@ -32,6 +32,39 @@ class TaskManager:
             session.add(task)
             session.commit()
         return task_id
+
+    def track_task(self, task_id: str, coro_task: asyncio.Task):
+        """注册 asyncio Task，以便后续取消"""
+        self._running[task_id] = coro_task
+
+    def cancel_task(self, task_id: str) -> bool:
+        """取消正在运行的任务。如果协程存在则取消它，但始终标记数据库状态为 cancelled。"""
+        # 先检查任务是否存在且状态为 running
+        current = self.get_task(task_id)
+        if not current:
+            return False
+        if current.get("status") not in ("running", "pending"):
+            return False
+
+        # 尝试取消协程（如果还在内存中）
+        coro_task = self._running.get(task_id)
+        if coro_task and not coro_task.done():
+            coro_task.cancel()
+
+        # 无论如何都更新数据库状态
+        self.update_task(task_id, status="cancelled",
+                         progress_message="任务已取消")
+        self.cleanup_task(task_id)
+        return True
+
+    def is_cancelled(self, task_id: str) -> bool:
+        """检查任务是否已被取消"""
+        coro_task = self._running.get(task_id)
+        return coro_task.cancelled() if coro_task else False
+
+    def cleanup_task(self, task_id: str):
+        """清理已完成/已取消的任务引用"""
+        self._running.pop(task_id, None)
 
     def update_task(self, task_id: str, **kwargs):
         with Session(engine) as session:

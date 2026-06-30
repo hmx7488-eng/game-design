@@ -1,38 +1,59 @@
 """
-全流程编排服务 — remix → compose
+全流程编排服务 — remix → compose，支持取消
 """
 import asyncio
+import json
 import os
 import sys
-import json
 import traceback
 
 LIBTV_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "..", "libtv-cli")
 if LIBTV_PATH not in sys.path:
     sys.path.insert(0, LIBTV_PATH)
 
-from libtv_cli.vision import analyze_video
-from libtv_cli.remix import remix
-from libtv_cli.compose import compose
+
+class PipelineError(Exception):
+    """libtv_cli 内部错误（替代 sys.exit）"""
+
+
+def _wrap_sys_exit(func):
+    """包装器：拦截 libtv_cli 内部的 sys.exit() 调用"""
+    import functools
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        original_exit = sys.exit
+        def _fake_exit(code=0):
+            raise PipelineError(f"libtv_cli 内部错误 (exit code={code})")
+        sys.exit = _fake_exit
+        try:
+            return func(*args, **kwargs)
+        finally:
+            sys.exit = original_exit
+    return wrapper
+
+
+# 包装 libtv_cli 函数，防止 sys.exit() 杀死整个服务器
+from libtv_cli.vision import analyze_video as _analyze_video
+from libtv_cli.remix import remix as _remix
+
+_analyze_video = _wrap_sys_exit(_analyze_video)
+_remix = _wrap_sys_exit(_remix)
 
 from ..config import settings
 from ..task_manager import task_manager
 from ..services.compose_service import run_compose
 
 
+async def _check_cancelled(task_id: str):
+    """检查任务是否已被取消，若是则抛出 CancelledError"""
+    if task_manager.is_cancelled(task_id):
+        raise asyncio.CancelledError(f"任务 {task_id} 已被取消")
+
+
 async def run_full_pipeline(task_id: str, video_path: str, ref_video_path: str,
                              config: dict):
-    """
-    执行完整的 remix → compose 流程，通过 WebSocket 推送进度。
+    """执行完整的 remix → compose 流程，每步间检查取消状态"""
 
-    config 可以包含:
-      - image_model (默认 qwen-image-2.0-pro)
-      - image_size (默认 1024*1024)
-      - animate (bool, 默认 False)
-      - animate_model (默认 wan2.5-i2v-preview)
-      - template_path (模板 JSON 路径, 可选)
-      - border_path (边框 PNG 路径, 可选)
-    """
     try:
         task_manager.update_task(task_id, status="running", phase="analyze",
                                  progress=0.05, progress_message="正在分析参考视频...")
@@ -42,10 +63,13 @@ async def run_full_pipeline(task_id: str, video_path: str, ref_video_path: str,
         })
 
         # ── Step 1: 分析参考视频 ──
-        analysis = analyze_video(
+        await _check_cancelled(task_id)
+        analysis = _analyze_video(
             ref_video_path,
             model=config.get("vision_model", "qwen-vl-max"),
         )
+
+        await _check_cancelled(task_id)
         await task_manager.broadcast(task_id, {
             "event": "phase", "phase": "generate",
             "progress": 20, "message": f"识别到 {len(analysis.get('materials', []))} 类素材，开始生成..."
@@ -54,10 +78,9 @@ async def run_full_pipeline(task_id: str, video_path: str, ref_video_path: str,
         # ── Step 2: 生成素材 ──
         task_manager.update_task(task_id, phase="generate", progress=0.2,
                                  progress_message="正在生成AI素材...")
-        await asyncio.sleep(0.1)
 
         output_dir = os.path.join(settings.img_dir, "materials_output_v3")
-        remix_result = remix(
+        remix_result = _remix(
             video_path=video_path,
             output_dir=output_dir,
             vision_model=config.get("vision_model", "qwen-vl-max"),
@@ -67,6 +90,7 @@ async def run_full_pipeline(task_id: str, video_path: str, ref_video_path: str,
             animate_model=config.get("animate_model", "wan2.5-i2v-preview"),
         )
 
+        await _check_cancelled(task_id)
         materials_count = remix_result.get("materials_count", 0)
         await task_manager.broadcast(task_id, {
             "event": "progress", "phase": "generate",
@@ -78,6 +102,7 @@ async def run_full_pipeline(task_id: str, video_path: str, ref_video_path: str,
         border_path = config.get("border_path", "")
 
         if template_path and os.path.isfile(template_path):
+            await _check_cancelled(task_id)
             task_manager.update_task(task_id, phase="compose", progress=0.75,
                                      progress_message="正在合成最终视频...")
             await task_manager.broadcast(task_id, {
@@ -102,6 +127,7 @@ async def run_full_pipeline(task_id: str, video_path: str, ref_video_path: str,
                 output_path=output_path,
             )
 
+            await _check_cancelled(task_id)
             if result:
                 task_manager.update_task(task_id, status="completed", phase="done",
                                          progress=1.0, output_path=result,
@@ -115,7 +141,6 @@ async def run_full_pipeline(task_id: str, video_path: str, ref_video_path: str,
             else:
                 raise RuntimeError("合成失败，输出为空")
         else:
-            # 只做了素材生成，没有模板合成
             task_manager.update_task(task_id, status="completed", phase="done",
                                      progress=1.0,
                                      progress_message=f"素材生成完成，共 {materials_count} 类")
@@ -124,7 +149,15 @@ async def run_full_pipeline(task_id: str, video_path: str, ref_video_path: str,
                 "message": f"素材生成完成，共 {materials_count} 类"
             })
 
-    except Exception as e:
+    except asyncio.CancelledError:
+        task_manager.update_task(task_id, status="cancelled",
+                                 progress_message="任务已被用户取消")
+        await task_manager.broadcast(task_id, {
+            "event": "cancelled",
+            "message": "任务已被用户取消"
+        })
+
+    except (PipelineError, Exception) as e:
         error_msg = str(e)
         task_manager.update_task(task_id, status="failed",
                                  error_message=error_msg,
@@ -134,3 +167,6 @@ async def run_full_pipeline(task_id: str, video_path: str, ref_video_path: str,
             "message": error_msg,
             "traceback": traceback.format_exc(),
         })
+
+    finally:
+        task_manager.cleanup_task(task_id)

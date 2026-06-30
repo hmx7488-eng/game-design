@@ -10,6 +10,7 @@ const router = createRouter({
     { path: '/editor/:templateId', name: 'editor-edit', component: () => import('@/views/EditorView.vue') },
     { path: '/materials', name: 'materials', component: () => import('@/views/MaterialsView.vue') },
     { path: '/borders', name: 'borders', component: () => import('@/views/BordersView.vue') },
+    { path: '/outputs', name: 'outputs', component: () => import('@/views/OutputsView.vue') },
     { path: '/history', name: 'history', component: () => import('@/views/HistoryView.vue') },
   ],
 })

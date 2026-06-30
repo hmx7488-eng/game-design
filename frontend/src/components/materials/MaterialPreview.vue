@@ -40,16 +40,16 @@ defineEmits<{ close: []; delete: [] }>()
         <!-- Content -->
         <div class="p-5">
           <video
-            v-if="material.mp4_path"
-            :src="material.mp4_path"
+            v-if="material.mp4_url"
+            :src="material.mp4_url"
             autoplay
             loop
             controls
             class="w-full max-h-[60vh] rounded-lg bg-black"
           />
           <img
-            v-else-if="material.png_path"
-            :src="material.png_path"
+            v-else-if="material.png_url"
+            :src="material.png_url"
             :alt="material.name"
             class="w-full max-h-[60vh] object-contain rounded-lg bg-black"
           />
@@ -60,11 +60,11 @@ defineEmits<{ close: []; delete: [] }>()
         <div class="px-5 pb-4 grid grid-cols-2 gap-3 text-sm">
           <div>
             <span class="text-zinc-500">PNG: </span>
-            <code class="text-zinc-400 text-xs break-all">{{ material.png_path || '无' }}</code>
+            <code class="text-zinc-400 text-xs break-all">{{ material.png_url || '无' }}</code>
           </div>
           <div>
             <span class="text-zinc-500">MP4: </span>
-            <code class="text-zinc-400 text-xs break-all">{{ material.mp4_path || '无' }}</code>
+            <code class="text-zinc-400 text-xs break-all">{{ material.mp4_url || '无' }}</code>
           </div>
         </div>
       </div>

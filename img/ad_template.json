@@ -1,0 +1,65 @@
+{
+  "duration": 16.5,
+  "description": "老虎机广告模板 v6 — 强制黑色色键 + alpha羽化 + 后期调色",
+  "feather": 11,
+  "color_saturation": 1.18,
+  "color_contrast": 1.08,
+  "color_brightness": 0,
+  "slots": [
+    {
+      "name": "金币飘落",
+      "material_type": "sticker",
+      "category_filter": "wild金元宝贴纸",
+      "blend_mode": "overlay",
+      "position": "top-right",
+      "start_time": 0.2,
+      "duration": 8.0,
+      "scale": 0.18,
+      "alpha": 0.85
+    },
+    {
+      "name": "大奖标题",
+      "material_type": "text_animation",
+      "category_filter": "大奖标题动画",
+      "blend_mode": "normal",
+      "position": "center",
+      "start_time": 2.0,
+      "duration": 6.0,
+      "scale": 0.35,
+      "alpha": 0.92
+    },
+    {
+      "name": "龙形特效",
+      "material_type": "effect",
+      "category_filter": "龙形倍数特效",
+      "blend_mode": "screen",
+      "position": "top-right",
+      "start_time": 4.0,
+      "duration": 5.0,
+      "scale": 0.22,
+      "alpha": 0.85
+    },
+    {
+      "name": "胜利金额",
+      "material_type": "text_animation",
+      "category_filter": "胜利金额提示",
+      "blend_mode": "normal",
+      "position": "center",
+      "start_time": 6.5,
+      "duration": 4.5,
+      "scale": 0.30,
+      "alpha": 0.90
+    },
+    {
+      "name": "爆炸高潮",
+      "material_type": "overlay",
+      "category_filter": "胜利爆炸蒙层",
+      "blend_mode": "soft_light",
+      "position": "fullscreen",
+      "start_time": 8.0,
+      "duration": 3.5,
+      "scale": 1.0,
+      "alpha": 0.55
+    }
+  ]
+}

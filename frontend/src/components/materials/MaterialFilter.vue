@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PhFolder, PhShapes, PhSticker, PhTextT, PhSelectionBackground, PhDotsThree } from '@phosphor-icons/vue'
+import { PhShapes, PhSticker, PhTextT, PhSelectionBackground, PhDotsThree } from '@phosphor-icons/vue'
 
 const categories = [
   { key: 'effect', label: '特效', icon: PhShapes, count: 0 },

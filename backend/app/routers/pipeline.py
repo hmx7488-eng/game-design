@@ -1,10 +1,10 @@
 """
-全流程 API — POST /api/pipeline, GET /api/pipeline/:taskId
+全流程 API — POST /api/pipeline, GET/DELETE /api/pipeline/:taskId
 """
 import asyncio
-import os
 import json
-import shutil
+import os
+
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse
 
@@ -21,20 +21,9 @@ async def start_pipeline(
     ref_video: UploadFile = File(...),
     config: str = Form(default="{}"),
 ):
-    """
-    启动全流程：上传游戏视频 + 参考视频 → 分析 → 生成素材 → 合成。
-
-    config JSON 可包含:
-      - image_model (默认 qwen-image-2.0-pro)
-      - image_size (默认 1024*1024)
-      - animate (bool)
-      - animate_model
-      - template_path
-      - border_path
-    """
+    """启动全流程：上传文件 → 分析 → 生成素材 → 合成"""
     parsed_config = json.loads(config) if isinstance(config, str) else config
 
-    # 保存上传文件
     upload_dir = os.path.join(settings.img_dir, "raw")
     os.makedirs(upload_dir, exist_ok=True)
 
@@ -46,24 +35,33 @@ async def start_pipeline(
         with open(path, "wb") as f:
             f.write(content)
 
-    # 创建任务
     task_id = task_manager.create_task(parsed_config)
 
-    # 后台运行
-    asyncio.create_task(
+    # 启动后台任务并注册到 task_manager（以便后续取消）
+    coro_task = asyncio.create_task(
         run_full_pipeline(task_id, game_path, ref_path, parsed_config)
     )
+    task_manager.track_task(task_id, coro_task)
 
     return {"task_id": task_id, "status": "started"}
 
 
 @router.get("/{task_id}")
 def get_pipeline_status(task_id: str):
-    """查询任务状态（轮询兜底）"""
+    """查询任务状态"""
     task = task_manager.get_task(task_id)
     if not task:
         raise HTTPException(status_code=404, detail="任务不存在")
     return task
+
+
+@router.delete("/{task_id}")
+def cancel_pipeline(task_id: str):
+    """取消正在运行的任务"""
+    ok = task_manager.cancel_task(task_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail="任务不存在或已完成，无法取消")
+    return {"task_id": task_id, "status": "cancelled"}
 
 
 @router.get("/{task_id}/download")

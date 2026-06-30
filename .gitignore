@@ -12,20 +12,21 @@ node_modules/
 # IDE
 .vscode/
 
-# Output / generated media
+# Generated outputs (not source)
 ad_output*/
-materials_output*/
-borders/
 debug_frames*/
 _analysis_frames/
 _compare/
 _v7_frames/
-
-# Raw media and output
-*.mp4
-raw/
-img/
 0/
+
+# Media / large files (not source code)
+*.mp4
+img/*
+!img/ad_template*.json
+materials_output*/
+borders/
+raw/
 
 # Cache
 .pytest_cache/
@@ -35,15 +36,12 @@ img/
 .DS_Store
 Thumbs.db
 
-# Temp / backup
+# Personal / local
 .claude/
-libtv-cli/
-libtv-skill-backup/
-libtv_cli/
-libtv_cli.egg-info/
-original-skill/
-reversed-project/
-.agents/
+
+# Environment / secrets
+.env
+*.db
 
 # Lock files
 scheduled_tasks.lock

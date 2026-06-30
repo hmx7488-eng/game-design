@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { computed } from 'vue'
 import {
   PhHouse,
   PhVideoCamera,
   PhSlidersHorizontal,
   PhFolderOpen,
   PhFrameCorners,
+  PhFilmStrip,
   PhClockCounterClockwise,
 } from '@phosphor-icons/vue'
 
@@ -16,6 +16,7 @@ const links = [
   { to: '/editor', label: '模板编辑', icon: PhSlidersHorizontal },
   { to: '/materials', label: '素材库', icon: PhFolderOpen },
   { to: '/borders', label: '边框管理', icon: PhFrameCorners },
+  { to: '/outputs', label: '合成视频', icon: PhFilmStrip },
   { to: '/history', label: '历史记录', icon: PhClockCounterClockwise },
 ]
 

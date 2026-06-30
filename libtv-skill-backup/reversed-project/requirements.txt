@@ -1,0 +1,4 @@
+# LibTV CLI 无外部依赖，仅使用 Python 标准库
+# 以下列出 Python 版本要求
+
+# python>=3.8

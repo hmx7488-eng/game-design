@@ -3,8 +3,8 @@ export interface MaterialItem {
   type: string
   category: string
   name: string
-  png_path: string
-  mp4_path: string
+  png_url: string
+  mp4_url: string
 }
 
 export interface SlotConfig {
@@ -53,7 +53,7 @@ export interface BorderItem {
 
 export interface TaskItem {
   task_id: string
-  status: 'pending' | 'running' | 'completed' | 'failed'
+  status: 'pending' | 'running' | 'completed' | 'failed' | 'cancelled'
   phase: string | null
   progress: number
   progress_message: string | null
@@ -64,7 +64,7 @@ export interface TaskItem {
 }
 
 export interface WsEvent {
-  event: 'phase' | 'progress' | 'complete' | 'error'
+  event: 'phase' | 'progress' | 'complete' | 'error' | 'cancelled'
   phase?: string
   progress?: number
   message?: string

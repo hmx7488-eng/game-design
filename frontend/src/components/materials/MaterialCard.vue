@@ -18,23 +18,23 @@ const hovered = ref(false)
     <!-- Thumbnail -->
     <div class="aspect-square bg-zinc-950 flex items-center justify-center overflow-hidden">
       <img
-        v-if="material.png_path"
-        :src="material.png_path"
+        v-if="material.png_url"
+        :src="material.png_url"
         :alt="material.name"
         class="w-full h-full object-contain p-4"
         loading="lazy"
       />
       <!-- Hover: play MP4 preview -->
       <video
-        v-if="hovered && material.mp4_path"
-        :src="material.mp4_path"
+        v-if="hovered && material.mp4_url"
+        :src="material.mp4_url"
         autoplay
         loop
         muted
         playsinline
         class="absolute inset-0 w-full h-full object-contain p-4 bg-zinc-950"
       />
-      <div v-if="!material.png_path && !material.mp4_path"
+      <div v-if="!material.png_url && !material.mp4_url"
         class="text-zinc-600 text-sm">
         无预览
       </div>

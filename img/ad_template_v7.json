@@ -1,0 +1,68 @@
+{
+  "duration": 16.5,
+  "description": "广告模板 v8 — 质量修复迭代（硬化色键 + alpha-aware混合 + 时序重排）",
+  "fps": 30.0,
+  "canvas": {
+    "width": 720,
+    "height": 1280
+  },
+
+  "feather": 5,
+  "slots": [
+    {
+      "name": "金币飘落",
+      "material_type": "sticker",
+      "category_filter": "wild金元宝贴纸",
+      "blend_mode": "screen",
+      "region": "top-bar",
+      "start_time": 0.2,
+      "duration": 6.0,
+      "scale": 0.22,
+      "alpha": 0.75
+    },
+    {
+      "name": "大奖标题",
+      "material_type": "text_animation",
+      "category_filter": "大奖标题动画",
+      "blend_mode": "normal",
+      "region": "window-top-left",
+      "start_time": 0.8,
+      "duration": 4.0,
+      "scale": 0.35,
+      "alpha": 0.95
+    },
+    {
+      "name": "龙形特效",
+      "material_type": "effect",
+      "category_filter": "龙形倍数特效",
+      "blend_mode": "screen",
+      "region": "window-top-right",
+      "start_time": 5.5,
+      "duration": 4.5,
+      "scale": 0.25,
+      "alpha": 0.80
+    },
+    {
+      "name": "胜利金额",
+      "material_type": "text_animation",
+      "category_filter": "胜利金额提示",
+      "blend_mode": "normal",
+      "region": "window-bottom-left",
+      "start_time": 10.5,
+      "duration": 4.5,
+      "scale": 0.30,
+      "alpha": 0.92
+    },
+    {
+      "name": "爆炸高潮",
+      "material_type": "overlay",
+      "category_filter": "胜利爆炸蒙层",
+      "blend_mode": "screen",
+      "region": "window-center",
+      "start_time": 12.0,
+      "duration": 3.5,
+      "scale": 0.70,
+      "alpha": 0.45
+    }
+  ]
+}

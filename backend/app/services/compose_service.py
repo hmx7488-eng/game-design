@@ -1,6 +1,7 @@
 """
-合成服务 — 封装 libtv_cli.compose
+合成服务 — 封装 libtv_cli.compose（防 sys.exit 保护）
 """
+import functools
 import os
 import sys
 
@@ -8,7 +9,30 @@ LIBTV_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "..", "libtv-cl
 if LIBTV_PATH not in sys.path:
     sys.path.insert(0, LIBTV_PATH)
 
-from libtv_cli.compose import compose, batch_compose
+
+class ComposeError(Exception):
+    """libtv_cli 内部错误"""
+
+
+def _wrap_sys_exit(func):
+    """拦截 libtv_cli 内部的 sys.exit() 调用"""
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        original_exit = sys.exit
+        def _fake_exit(code=0):
+            raise ComposeError(f"libtv_cli compose 错误 (exit code={code})")
+        sys.exit = _fake_exit
+        try:
+            return func(*args, **kwargs)
+        finally:
+            sys.exit = original_exit
+    return wrapper
+
+
+from libtv_cli.compose import compose as _compose, batch_compose as _batch_compose
+
+compose = _wrap_sys_exit(_compose)
+batch_compose = _wrap_sys_exit(_batch_compose)
 
 from ..config import settings
 
@@ -45,7 +69,7 @@ def run_compose(
         game_video_path=game_video_path,
         border_template_path=border_template_path,
         template=template,
-        materials_dir=settings.materials_dir,
+        materials_dir=settings.materials_dirs[-1],
         output_path=output_path,
         seed=seed,
     )
@@ -72,7 +96,7 @@ def run_batch_compose(
         game_video_path=game_video_path,
         border_template_path=border_template_path,
         template=template,
-        materials_dir=settings.materials_dir,
+        materials_dir=settings.materials_dirs[-1],
         output_dir=output_dir,
         count=count,
     )

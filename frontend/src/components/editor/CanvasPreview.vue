@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { SlotConfig } from '@/types'
-
 defineProps<{
   template: any
   selectedSlotIndex: number
